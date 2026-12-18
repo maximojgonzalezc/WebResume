@@ -13,14 +13,21 @@ import { AboutMe } from './sections/AboutMe';
 import { Contact } from './sections/Contact';
 
 const VALID_LANGS = new Set(['pt', 'es', 'en']);
+const VALID_THEMES = new Set(['dark', 'light']);
 
-export function App({ initialLang = 'pt', minSubmitDelayMs = 1500 }) {
+export function App({ initialLang = 'pt', initialTheme = 'dark', minSubmitDelayMs = 1500 }) {
   const [lang, setLang] = useState(VALID_LANGS.has(initialLang) ? initialLang : 'pt');
+  const [theme, setTheme] = useState(VALID_THEMES.has(initialTheme) ? initialTheme : 'dark');
   const copy = CONTENT[lang] || CONTENT.pt;
 
-  // Read ?lang= or localStorage only after mount to guarantee clean SSR hydration
+  // Read ?lang=, saved language, and saved theme only after mount for clean SSR hydration
   useEffect(() => {
     try {
+      const savedTheme = window.localStorage.getItem('portfolio_theme');
+      if (savedTheme && VALID_THEMES.has(savedTheme)) {
+        setTheme(savedTheme);
+      }
+
       const params = new URLSearchParams(window.location.search);
       const urlLang = params.get('lang')?.toLowerCase();
       if (urlLang && VALID_LANGS.has(urlLang)) {
@@ -36,6 +43,14 @@ export function App({ initialLang = 'pt', minSubmitDelayMs = 1500 }) {
       // Ignore storage access restrictions
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#ffffff');
+    }
+  }, [theme]);
 
   useEffect(() => {
     document.documentElement.lang = copy.htmlLang;
@@ -63,9 +78,27 @@ export function App({ initialLang = 'pt', minSubmitDelayMs = 1500 }) {
     }
   };
 
+  const handleToggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      try {
+        window.localStorage.setItem('portfolio_theme', next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
   return (
     <>
-      <Navbar lang={lang} onChangeLang={handleChangeLang} nav={copy.nav} />
+      <Navbar
+        lang={lang}
+        onChangeLang={handleChangeLang}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        nav={copy.nav}
+      />
       <main id="main-content">
         <Hero hero={copy.hero} lang={lang} />
         <ProofStrip items={copy.proof} />

@@ -1,4 +1,35 @@
-:root {
+:root,
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --bg-subtle: #111827;
+  --bg-muted: #1e293b;
+  --surface: #151f32;
+  --text: #f8fafc;
+  --text-muted: #cbd5e1;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-text: #93c5fd;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --whatsapp: #15803d;
+  --whatsapp-hover: #166534;
+  --whatsapp-soft: rgba(21, 128, 61, 0.16);
+  --whatsapp-border: rgba(34, 197, 94, 0.35);
+  --whatsapp-text: #86efac;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --danger: #fca5a5;
+  --danger-soft: rgba(185, 28, 28, 0.18);
+  --danger-border: rgba(248, 113, 113, 0.4);
+  --header-bg: rgba(11, 17, 32, 0.92);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --container: 1120px;
+  --font-sans: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+:root[data-theme="light"] {
   --bg: #ffffff;
   --bg-subtle: #f8fafc;
   --bg-muted: #f1f5f9;
@@ -7,20 +38,21 @@
   --text-muted: #475569;
   --primary: #1d4ed8;
   --primary-hover: #1e40af;
+  --primary-text: #1d4ed8;
   --primary-soft: #eff6ff;
   --whatsapp: #15803d;
   --whatsapp-hover: #166534;
   --whatsapp-soft: #f0fdf4;
+  --whatsapp-border: #bbf7d0;
+  --whatsapp-text: #166534;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
-  --radius: 14px;
-  --radius-sm: 10px;
+  --danger-border: #fecaca;
+  --header-bg: rgba(255, 255, 255, 0.94);
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
   --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
-  --container: 1120px;
-  --font-sans: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 *,
@@ -51,7 +83,7 @@ img {
 }
 
 a {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 button,
@@ -126,7 +158,7 @@ textarea {
   font-weight: 700;
   letter-spacing: 0.02em;
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--primary-text);
   margin-bottom: 12px;
 }
 
@@ -192,8 +224,8 @@ textarea {
 
 .btn--ghost {
   background: transparent;
-  color: var(--primary);
-  border-color: var(--primary);
+  color: var(--primary-text);
+  border-color: var(--primary-text);
 }
 
 .btn--ghost:hover {
@@ -205,7 +237,7 @@ textarea {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--header-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -299,6 +331,23 @@ textarea {
   box-shadow: var(--shadow-sm);
 }
 
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--bg-muted);
+}
+
 .navbar__toggle {
   display: none;
   min-width: 44px;
@@ -361,7 +410,7 @@ textarea {
   gap: 8px;
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-text);
   margin: 0 0 12px;
 }
 
@@ -488,7 +537,7 @@ textarea {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .case-block__text {
@@ -574,7 +623,7 @@ textarea {
   height: 44px;
   border-radius: 10px;
   background: var(--primary-soft);
-  color: var(--primary);
+  color: var(--primary-text);
   margin-bottom: 14px;
 }
 
@@ -731,7 +780,7 @@ textarea {
   font-size: 0.88rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .modal-section p {
@@ -768,7 +817,7 @@ textarea {
 .timeline-item__period {
   font-size: 0.875rem;
   font-weight: 800;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .timeline-item__location {
@@ -806,7 +855,7 @@ textarea {
 .education-box h3 {
   margin: 0 0 6px;
   font-size: 1rem;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .education-box p {
@@ -906,7 +955,7 @@ textarea {
 
 .contact-card--whatsapp {
   background: var(--whatsapp-soft);
-  border-color: #bbf7d0;
+  border-color: var(--whatsapp-border);
 }
 
 .contact-card__icon {
@@ -981,6 +1030,12 @@ textarea {
   resize: vertical;
 }
 
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
 .form-field input[aria-invalid="true"],
 .form-field textarea[aria-invalid="true"] {
   border-color: var(--danger);
@@ -1004,7 +1059,7 @@ textarea {
 
 .form-alert--error {
   background: var(--danger-soft);
-  border: 1px solid #fecaca;
+  border: 1px solid var(--danger-border);
   color: var(--danger);
 }
 
@@ -1012,12 +1067,12 @@ textarea {
   padding: 20px;
   border-radius: 12px;
   background: var(--whatsapp-soft);
-  border: 1px solid #bbf7d0;
+  border: 1px solid var(--whatsapp-border);
 }
 
 .form-success h4 {
   margin: 0 0 8px;
-  color: var(--whatsapp-hover);
+  color: var(--whatsapp-text);
 }
 
 .form-success p {
@@ -1066,7 +1121,7 @@ textarea {
 }
 
 .footer__links a:hover {
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: underline;
 }
 

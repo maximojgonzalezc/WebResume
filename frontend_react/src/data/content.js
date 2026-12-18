@@ -62,6 +62,8 @@ export const CONTENT = {
       menuOpenLabel: 'Abrir menu de navegação',
       menuCloseLabel: 'Fechar menu de navegação',
       langGroupLabel: 'Selecionar idioma',
+      switchToLight: 'Ativar modo claro',
+      switchToDark: 'Ativar modo escuro',
       links: [
         { id: 'gestao', label: 'McSeeMo Gestão' },
         { id: 'mcseemo', label: 'McSeeMo' },
@@ -445,6 +447,8 @@ export const CONTENT = {
       menuOpenLabel: 'Abrir menú de navegación',
       menuCloseLabel: 'Cerrar menú de navegación',
       langGroupLabel: 'Seleccionar idioma',
+      switchToLight: 'Activar modo claro',
+      switchToDark: 'Activar modo oscuro',
       links: [
         { id: 'gestao', label: 'McSeeMo Gestão' },
         { id: 'mcseemo', label: 'McSeeMo' },
@@ -828,6 +832,8 @@ export const CONTENT = {
       menuOpenLabel: 'Open navigation menu',
       menuCloseLabel: 'Close navigation menu',
       langGroupLabel: 'Select language',
+      switchToLight: 'Switch to light mode',
+      switchToDark: 'Switch to dark mode',
       links: [
         { id: 'gestao', label: 'McSeeMo Gestão' },
         { id: 'mcseemo', label: 'McSeeMo' },

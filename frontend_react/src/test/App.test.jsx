@@ -129,6 +129,23 @@ describe('Portfolio App', () => {
     });
   });
 
+  it('uses dark theme by default and toggles between dark and light mode', async () => {
+    const user = userEvent.setup();
+    render(<App initialLang="pt" minSubmitDelayMs={0} />);
+
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    const toLightBtn = screen.getByRole('button', { name: /Ativar modo claro/i });
+    await user.click(toLightBtn);
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(window.localStorage.getItem('portfolio_theme')).toBe('light');
+
+    const toDarkBtn = screen.getByRole('button', { name: /Ativar modo escuro/i });
+    await user.click(toDarkBtn);
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(window.localStorage.getItem('portfolio_theme')).toBe('dark');
+  });
+
   it('opens and closes accessible project details modal via button and Escape key', async () => {
     const user = userEvent.setup();
     render(<App initialLang="pt" minSubmitDelayMs={0} />);

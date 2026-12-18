@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 
 const LANG_OPTIONS = [
   { code: 'pt', label: 'PT' },
@@ -7,7 +7,7 @@ const LANG_OPTIONS = [
   { code: 'en', label: 'EN' },
 ];
 
-export function Navbar({ lang, onChangeLang, nav }) {
+export function Navbar({ lang, onChangeLang, theme = 'dark', onToggleTheme, nav }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -58,6 +58,20 @@ export function Navbar({ lang, onChangeLang, nav }) {
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label={theme === 'dark' ? nav.switchToLight : nav.switchToDark}
+            title={theme === 'dark' ? nav.switchToLight : nav.switchToDark}
+            onClick={onToggleTheme}
+          >
+            {theme === 'dark' ? (
+              <Sun size={18} aria-hidden="true" />
+            ) : (
+              <Moon size={18} aria-hidden="true" />
+            )}
+          </button>
 
           <button
             type="button"
