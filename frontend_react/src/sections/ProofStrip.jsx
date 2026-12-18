@@ -1,8 +1,8 @@
 import React from 'react';
 
-export function ProofStrip({ items }) {
+export function ProofStrip({ items, label }) {
   return (
-    <section className="proof-strip" aria-label="Resumo">
+    <section className="proof-strip" aria-label={label}>
       <div className="container proof-grid">
         {items.map((item) => (
           <div key={item.title} className="proof-card">

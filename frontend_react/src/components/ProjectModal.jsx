@@ -1,26 +1,99 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { ExternalLink, X } from 'lucide-react';
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function ProjectModal({ project, labels, closeLabel, onClose }) {
+  const backdropRef = useRef(null);
+  const dialogRef = useRef(null);
   const closeBtnRef = useRef(null);
 
   useEffect(() => {
     if (!project) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const backdropEl = backdropRef.current;
+    const backgroundSnapshots = [];
+    for (const child of Array.from(document.body.children)) {
+      if (child === backdropEl) continue;
+      backgroundSnapshots.push({
+        el: child,
+        ariaHidden: child.getAttribute('aria-hidden'),
+        hadInertAttr: child.hasAttribute('inert'),
+        inertProp: Boolean(child.inert),
+      });
+      child.setAttribute('aria-hidden', 'true');
+      child.setAttribute('inert', '');
+      child.inert = true;
+    }
+
     closeBtnRef.current?.focus();
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !dialogRef.current) return;
+
+      const focusables = Array.from(
+        dialogRef.current.querySelectorAll(FOCUSABLE_SELECTOR),
+      );
+      if (focusables.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+
+      if (focusables.length === 1) {
+        event.preventDefault();
+        first.focus();
+        return;
+      }
+
+      if (event.shiftKey) {
+        if (active === first || !dialogRef.current.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialogRef.current.contains(active)) {
+        event.preventDefault();
+        first.focus();
       }
     };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      for (const snap of backgroundSnapshots) {
+        if (snap.ariaHidden === null) {
+          snap.el.removeAttribute('aria-hidden');
+        } else {
+          snap.el.setAttribute('aria-hidden', snap.ariaHidden);
+        }
+        if (!snap.hadInertAttr) {
+          snap.el.removeAttribute('inert');
+        }
+        snap.el.inert = snap.inertProp;
+      }
+    };
   }, [project, onClose]);
 
   if (!project) return null;
 
-  return (
+  const modalNode = (
     <div
+      ref={backdropRef}
       className="modal-backdrop"
       role="presentation"
       onClick={(event) => {
@@ -30,6 +103,7 @@ export function ProjectModal({ project, labels, closeLabel, onClose }) {
       }}
     >
       <div
+        ref={dialogRef}
         className="modal-dialog"
         role="dialog"
         aria-modal="true"
@@ -97,4 +171,9 @@ export function ProjectModal({ project, labels, closeLabel, onClose }) {
       </div>
     </div>
   );
+
+  if (typeof document !== 'undefined') {
+    return createPortal(modalNode, document.body);
+  }
+  return modalNode;
 }

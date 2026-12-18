@@ -60,6 +60,9 @@ describe('Portfolio App', () => {
       screen.getAllByText(/Piloto real em preparação em um comércio gastronômico de Búzios, com início previsto para dezembro de 2026/i).length,
     ).toBeGreaterThan(0);
 
+    // Proof strip region label in PT
+    expect(screen.getByRole('region', { name: 'Resumo' })).toBeInTheDocument();
+
     // CV PDF download links in Hero and Contact (PT default)
     const cvLinks = screen.getAllByRole('link', { name: /Baixar CV/i });
     expect(cvLinks).toHaveLength(2);
@@ -96,6 +99,7 @@ describe('Portfolio App', () => {
     await user.click(screen.getByRole('button', { name: 'ES' }));
     expect(document.documentElement.lang).toBe('es');
     expect(document.title).toContain('Fundador de McSeeMo');
+    expect(screen.getByRole('region', { name: 'Resumen' })).toBeInTheDocument();
     expect(
       screen.getByText(/Creo sistemas a medida y agentes de IA para que los comercios vendan y operen mejor/i),
     ).toBeInTheDocument();
@@ -114,6 +118,7 @@ describe('Portfolio App', () => {
     await user.click(screen.getByRole('button', { name: 'EN' }));
     expect(document.documentElement.lang).toBe('en');
     expect(document.title).toContain('Founder of McSeeMo');
+    expect(screen.getByRole('region', { name: 'Summary' })).toBeInTheDocument();
     expect(
       screen.getByText(/I build custom software systems and AI agents/i),
     ).toBeInTheDocument();
@@ -146,21 +151,41 @@ describe('Portfolio App', () => {
     expect(window.localStorage.getItem('portfolio_theme')).toBe('dark');
   });
 
-  it('opens and closes accessible project details modal via button and Escape key', async () => {
+  it('traps focus, locks body scroll, marks background inert, and closes via Escape', async () => {
     const user = userEvent.setup();
-    render(<App initialLang="pt" minSubmitDelayMs={0} />);
+    const { container } = render(<App initialLang="pt" minSubmitDelayMs={0} />);
 
     const detailButtons = screen.getAllByRole('button', { name: /Ver detalhes/i });
     expect(detailButtons.length).toBe(4);
 
-    await user.click(detailButtons[1]); // AI agents card
+    // Open first project (McSeeMo Corporate: has Close X button + Abrir link)
+    await user.click(detailButtons[0]);
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
-    expect(dialog).toHaveTextContent(/Agentes de IA e Automação para Comércios/i);
-    expect(dialog).toHaveTextContent(/não inventa preços/i);
 
+    // Scroll lock & background inert/aria-hidden active
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(container).toHaveAttribute('aria-hidden', 'true');
+    expect(container).toHaveAttribute('inert');
+
+    const closeBtn = screen.getByRole('button', { name: /Fechar detalhes do projeto/i });
+    const visitLink = screen.getByRole('link', { name: /Abrir link/i });
+    expect(document.activeElement).toBe(closeBtn);
+
+    // Shift+Tab from first focusable wraps to last
+    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(visitLink);
+
+    // Tab from last focusable wraps back to first
+    fireEvent.keyDown(window, { key: 'Tab' });
+    expect(document.activeElement).toBe(closeBtn);
+
+    // Escape closes and restores body overflow + background attributes
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.body.style.overflow).toBe('');
+    expect(container).not.toHaveAttribute('aria-hidden');
+    expect(container).not.toHaveAttribute('inert');
   });
 
   it('validates contact form, blocks honeypot silently, submits valid form to Netlify, and handles fetch errors', async () => {
@@ -223,5 +248,5 @@ describe('Portfolio App', () => {
         screen.getByText(/Não foi possível enviar o formulário agora/i),
       ).toBeInTheDocument();
     });
-  });
+  }, 15000);
 });

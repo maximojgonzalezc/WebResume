@@ -88,6 +88,7 @@ export const CONTENT = {
       languagesLabel: 'Idiomas do site: PT · ES · EN',
       profileAlt: 'Retrato profissional de Máximo González, fundador da McSeeMo e desenvolvedor full-stack',
     },
+    proofLabel: 'Resumo',
     proof: [
       {
         title: 'Produto em demo pública',
@@ -473,6 +474,7 @@ export const CONTENT = {
       languagesLabel: 'Idiomas del sitio: PT · ES · EN',
       profileAlt: 'Retrato profesional de Máximo González, fundador de McSeeMo y desarrollador full-stack',
     },
+    proofLabel: 'Resumen',
     proof: [
       {
         title: 'Producto con demo pública',
@@ -858,6 +860,7 @@ export const CONTENT = {
       languagesLabel: 'Site languages: PT · ES · EN',
       profileAlt: 'Professional portrait of Máximo González, founder of McSeeMo and full-stack developer',
     },
+    proofLabel: 'Summary',
     proof: [
       {
         title: 'Live public product demo',

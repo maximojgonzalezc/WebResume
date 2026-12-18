@@ -101,7 +101,7 @@ export function App({ initialLang = 'pt', initialTheme = 'dark', minSubmitDelayM
       />
       <main id="main-content">
         <Hero hero={copy.hero} lang={lang} />
-        <ProofStrip items={copy.proof} />
+        <ProofStrip items={copy.proof} label={copy.proofLabel} />
         <FeaturedCase featured={copy.featured} />
         <McSeeMoSection mcseemo={copy.mcseemo} lang={lang} />
         <Projects projects={copy.projects} />
