@@ -24,12 +24,31 @@ export function getCvUrl(lang = 'pt') {
 
 export function buildWhatsAppUrl(lang = 'pt') {
   const messages = {
-    pt: 'Olá Máximo, vi seu portfólio e gostaria de conversar sobre um sistema ou projeto.',
-    es: 'Hola Máximo, vi tu portfolio y me gustaría conversar sobre un sistema o proyecto.',
-    en: 'Hi Máximo, I saw your portfolio and would like to talk about a system or project.',
+    pt: 'Olá Máximo, vi seu portfólio (maximogonzalez.netlify.app) e gostaria de conversar sobre um sistema ou projeto.',
+    es: 'Hola Máximo, vi tu portfolio (maximogonzalez.netlify.app) y me gustaría conversar sobre un sistema o proyecto.',
+    en: 'Hi Máximo, I saw your portfolio (maximogonzalez.netlify.app) and would like to talk about a system or project.',
   };
   const text = messages[lang] || messages.pt;
   return `https://wa.me/${CONTACT_INFO.whatsappNumber}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildMailtoUrl(lang = 'pt') {
+  const templates = {
+    pt: {
+      subject: 'Contato via portfólio — maximogonzalez.netlify.app',
+      body: 'Olá Máximo,\n\nEntrei em contato pelo seu portfólio (https://maximogonzalez.netlify.app/).\n\nAssunto / Projeto:\n',
+    },
+    es: {
+      subject: 'Contacto desde portfolio — maximogonzalez.netlify.app',
+      body: 'Hola Máximo,\n\nTe escribo desde tu portfolio (https://maximogonzalez.netlify.app/).\n\nAsunto / Proyecto:\n',
+    },
+    en: {
+      subject: 'Contact via portfolio — maximogonzalez.netlify.app',
+      body: 'Hi Máximo,\n\nI am reaching out from your portfolio (https://maximogonzalez.netlify.app/).\n\nTopic / Project:\n',
+    },
+  };
+  const tpl = templates[lang] || templates.pt;
+  return `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(tpl.subject)}&body=${encodeURIComponent(tpl.body)}`;
 }
 
 // Dimensions are updated after asset optimization in Step 2
@@ -428,7 +447,7 @@ export const CONTENT = {
       builtIn: 'Cabo Frio, RJ · Brasil',
       links: [
         { label: 'WhatsApp', hrefType: 'whatsapp' },
-        { label: 'E-mail', href: `mailto:${CONTACT_INFO.email}` },
+        { label: 'E-mail', hrefType: 'email' },
         { label: 'GitHub', href: CONTACT_INFO.githubUrl },
         { label: 'McSeeMo', href: CONTACT_INFO.corporateUrl },
         { label: 'McSeeMo Gestão', href: CONTACT_INFO.gestaoUrl },
@@ -814,7 +833,7 @@ export const CONTENT = {
       builtIn: 'Cabo Frio, RJ · Brasil',
       links: [
         { label: 'WhatsApp', hrefType: 'whatsapp' },
-        { label: 'Email', href: `mailto:${CONTACT_INFO.email}` },
+        { label: 'Email', hrefType: 'email' },
         { label: 'GitHub', href: CONTACT_INFO.githubUrl },
         { label: 'McSeeMo', href: CONTACT_INFO.corporateUrl },
         { label: 'McSeeMo Gestão', href: CONTACT_INFO.gestaoUrl },
@@ -1197,7 +1216,7 @@ export const CONTENT = {
       builtIn: 'Cabo Frio, RJ · Brazil',
       links: [
         { label: 'WhatsApp', hrefType: 'whatsapp' },
-        { label: 'Email', href: `mailto:${CONTACT_INFO.email}` },
+        { label: 'Email', hrefType: 'email' },
         { label: 'GitHub', href: CONTACT_INFO.githubUrl },
         { label: 'McSeeMo', href: CONTACT_INFO.corporateUrl },
         { label: 'McSeeMo Gestão', href: CONTACT_INFO.gestaoUrl },

@@ -50,10 +50,18 @@ describe('Portfolio App', () => {
       'href',
       'https://github.com/maximojgonzalezc',
     );
-    expect(screen.getByRole('link', { name: 'maximo.j.gonzalez.c@gmail.com' })).toHaveAttribute(
-      'href',
-      'mailto:maximo.j.gonzalez.c@gmail.com',
-    );
+    const emailHref = screen.getByRole('link', { name: 'maximo.j.gonzalez.c@gmail.com' }).getAttribute('href');
+    expect(emailHref).toContain('mailto:maximo.j.gonzalez.c@gmail.com?');
+    expect(emailHref).toContain('subject=');
+    expect(emailHref).toContain('body=');
+    expect(decodeURIComponent(emailHref)).toContain('maximogonzalez.netlify.app');
+
+    // All WhatsApp links reference portfolio origin
+    whatsappLinks.forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      expect(href).toContain('https://wa.me/5554996382413?text=');
+      expect(decodeURIComponent(href)).toContain('maximogonzalez.netlify.app');
+    });
 
     // Pilot wording in preparation (not live operating)
     expect(
@@ -224,11 +232,11 @@ describe('Portfolio App', () => {
     });
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith(
-      '/',
+      '/__forms.html',
       expect.objectContaining({
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: expect.stringContaining('form-name=contact'),
+        body: expect.stringMatching(/form-name=contact.*bot-field=/),
       }),
     );
 
@@ -249,4 +257,27 @@ describe('Portfolio App', () => {
       ).toBeInTheDocument();
     });
   }, 15000);
+
+  it('re-translates visible contact validation errors immediately when switching ES -> PT -> EN', async () => {
+    const user = userEvent.setup();
+    render(<App initialLang="es" minSubmitDelayMs={0} />);
+
+    await user.click(screen.getByRole('button', { name: /Enviar mensaje/i }));
+    expect(screen.getByText(/Ingresá tu nombre/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ingresá un email válido/i)).toBeInTheDocument();
+    expect(screen.getByText(/Escribí un mensaje de al menos 10 caracteres/i)).toBeInTheDocument();
+
+    // Switch to PT without reload -> errors immediately become PT
+    await user.click(screen.getByRole('button', { name: 'PT' }));
+    expect(screen.getByText(/Informe seu nome/i)).toBeInTheDocument();
+    expect(screen.getByText(/Informe um e-mail válido/i)).toBeInTheDocument();
+    expect(screen.getByText(/Escreva uma mensagem com pelo menos 10 caracteres/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Ingresá tu nombre/i)).toBeNull();
+
+    // Switch to EN -> errors immediately become EN
+    await user.click(screen.getByRole('button', { name: 'EN' }));
+    expect(screen.getByText(/Please enter your name/i)).toBeInTheDocument();
+    expect(screen.getByText(/Please enter a valid email address/i)).toBeInTheDocument();
+    expect(screen.getByText(/Please write a message of at least 10 characters/i)).toBeInTheDocument();
+  });
 });

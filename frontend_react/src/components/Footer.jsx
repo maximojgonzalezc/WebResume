@@ -1,5 +1,5 @@
 import React from 'react';
-import { buildWhatsAppUrl, CONTACT_INFO } from '../data/content';
+import { buildMailtoUrl, buildWhatsAppUrl, CONTACT_INFO } from '../data/content';
 
 export function Footer({ footer, lang }) {
   const year = new Date().getFullYear();
@@ -13,8 +13,12 @@ export function Footer({ footer, lang }) {
 
         <ul className="footer__links">
           {footer.links.map((link) => {
-            const href =
-              link.hrefType === 'whatsapp' ? buildWhatsAppUrl(lang) : link.href;
+            let href = link.href;
+            if (link.hrefType === 'whatsapp') {
+              href = buildWhatsAppUrl(lang);
+            } else if (link.hrefType === 'email') {
+              href = buildMailtoUrl(lang);
+            }
             const isExternal = href.startsWith('http');
             return (
               <li key={link.label}>

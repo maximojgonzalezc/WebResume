@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Download, Github, Mail, MapPin, MessageCircle } from 'lucide-react';
-import { buildWhatsAppUrl, CONTACT_INFO, getCvUrl } from '../data/content';
+import { buildMailtoUrl, buildWhatsAppUrl, CONTACT_INFO, getCvUrl } from '../data/content';
 
 function encodeFormData(data) {
   return Object.keys(data)
@@ -16,13 +16,15 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
     name: '',
     email: '',
     message: '',
-    botField: '',
+    'bot-field': '',
   });
+  // Store error keys (not translated strings) so switching language updates visible errors immediately
   const [fieldErrors, setFieldErrors] = useState({});
-  const [submitError, setSubmitError] = useState('');
+  const [submitErrorKey, setSubmitErrorKey] = useState('');
   const [status, setStatus] = useState('idle'); // idle | loading | success
 
   const whatsappUrl = buildWhatsAppUrl(lang);
+  const mailtoUrl = buildMailtoUrl(lang);
   const cvUrl = getCvUrl(lang);
 
   const handleChange = (event) => {
@@ -31,33 +33,33 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
     if (fieldErrors[name]) {
       setFieldErrors((prev) => ({ ...prev, [name]: '' }));
     }
-    if (submitError) {
-      setSubmitError('');
+    if (submitErrorKey) {
+      setSubmitErrorKey('');
     }
   };
 
   const validate = () => {
     const errors = {};
     if (formState.name.trim().length < 2) {
-      errors.name = contact.errors.name;
+      errors.name = 'name';
     }
     if (!EMAIL_RE.test(formState.email.trim())) {
-      errors.email = contact.errors.email;
+      errors.email = 'email';
     }
     if (formState.message.trim().length < 10) {
-      errors.message = contact.errors.message;
+      errors.message = 'message';
     }
     return errors;
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setSubmitError('');
+    setSubmitErrorKey('');
 
     // Silent honeypot trap for bots
-    if (formState.botField.trim().length > 0) {
+    if (formState['bot-field'].trim().length > 0) {
       setStatus('success');
-      setFormState({ name: '', email: '', message: '', botField: '' });
+      setFormState({ name: '', email: '', message: '', 'bot-field': '' });
       return;
     }
 
@@ -68,17 +70,18 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
     }
 
     if (minSubmitDelayMs > 0 && Date.now() - mountedAtRef.current < minSubmitDelayMs) {
-      setSubmitError(contact.errors.tooFast);
+      setSubmitErrorKey('tooFast');
       return;
     }
 
     setStatus('loading');
     try {
-      const response = await fetch('/', {
+      const response = await fetch('/__forms.html', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: encodeFormData({
           'form-name': 'contact',
+          'bot-field': '',
           name: formState.name.trim(),
           email: formState.email.trim(),
           message: formState.message.trim(),
@@ -90,11 +93,11 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
       }
 
       setStatus('success');
-      setFormState({ name: '', email: '', message: '', botField: '' });
+      setFormState({ name: '', email: '', message: '', 'bot-field': '' });
       setFieldErrors({});
     } catch {
       setStatus('idle');
-      setSubmitError(contact.errors.network);
+      setSubmitErrorKey('network');
     }
   };
 
@@ -134,7 +137,7 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
               <div>
                 <p className="contact-card__label">{contact.emailCardTitle}</p>
                 <p className="contact-card__value">
-                  <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
+                  <a href={mailtoUrl}>{CONTACT_INFO.email}</a>
                 </p>
               </div>
             </div>
@@ -203,8 +206,7 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
               <form
                 name="contact"
                 method="POST"
-                data-netlify="true"
-                netlify-honeypot="bot-field"
+                action="/__forms.html"
                 onSubmit={handleSubmit}
                 noValidate
               >
@@ -215,8 +217,8 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
                     {contact.labels.honeypot}
                     <input
                       id="bot-field"
-                      name="botField"
-                      value={formState.botField}
+                      name="bot-field"
+                      value={formState['bot-field']}
                       onChange={handleChange}
                       tabIndex={-1}
                       autoComplete="off"
@@ -224,9 +226,9 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
                   </label>
                 </p>
 
-                {submitError && (
+                {submitErrorKey && (
                   <div className="form-alert form-alert--error" role="alert">
-                    {submitError}
+                    {contact.errors[submitErrorKey]}
                   </div>
                 )}
 
@@ -246,7 +248,7 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
                   />
                   {fieldErrors.name && (
                     <p id="contact-name-error" className="form-error" role="alert">
-                      {fieldErrors.name}
+                      {contact.errors[fieldErrors.name]}
                     </p>
                   )}
                 </div>
@@ -267,7 +269,7 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
                   />
                   {fieldErrors.email && (
                     <p id="contact-email-error" className="form-error" role="alert">
-                      {fieldErrors.email}
+                      {contact.errors[fieldErrors.email]}
                     </p>
                   )}
                 </div>
@@ -286,7 +288,7 @@ export function Contact({ contact, lang, minSubmitDelayMs = 1500 }) {
                   />
                   {fieldErrors.message && (
                     <p id="contact-message-error" className="form-error" role="alert">
-                      {fieldErrors.message}
+                      {contact.errors[fieldErrors.message]}
                     </p>
                   )}
                 </div>
